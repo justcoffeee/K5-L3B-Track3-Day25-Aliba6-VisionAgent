@@ -1,9 +1,7 @@
 {
-  "group_name": "TODO",
+  "group_name": "Aliba6",
   "members": [
-    {"name": "TODO", "student_id": "TODO", "role": "Infra & Sweep Lead"},
-    {"name": "TODO", "student_id": "TODO", "role": "Data & Probe Lead"},
-    {"name": "TODO", "student_id": "TODO", "role": "Core Pipeline Lead"},
-    {"name": "TODO", "student_id": "TODO", "role": "Stress Test & QA Lead"}
+    {"name": "Pham Hoang Huy", "student_id": "2A202603836", "role": "Infra & Sweep Lead + Core Pipeline Lead"},
+    {"name": "Le Thanh Tung", "student_id": "2A202603819", "role": "Data & Probe Lead + Stress Test & QA Lead"}
   ]
 }
