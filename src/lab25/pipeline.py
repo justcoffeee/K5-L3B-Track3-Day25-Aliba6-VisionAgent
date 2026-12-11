@@ -42,8 +42,38 @@ def enforce_consistency(fields: dict, box_norm1000) -> dict:
         -> ABSTAIN + MISSING_EVIDENCE + box None (ghi consistency_fix)
       * box trả ra là list int (round)
     """
-    # TODO(student): implement theo docstring ở trên.
-    raise NotImplementedError("TODO: enforce_consistency")
+    if not isinstance(fields, dict):
+        fields = {}
+    decision = normalize_decision(fields.get("decision"))
+    abstain_flag = fields.get("abstain") is True or str(fields.get("abstain")).strip().lower() == "true"
+    rationale = fields.get("rationale")
+    rationale = rationale.strip() if isinstance(rationale, str) else ""
+    box = None
+    if isinstance(box_norm1000, (list, tuple)) and len(box_norm1000) == 4 and all(
+            isinstance(v, (int, float)) and not isinstance(v, bool) and v == v and abs(v) != float("inf")
+            for v in box_norm1000):
+        box = [int(round(v)) for v in box_norm1000]
+
+    def _abstain(reason, fix):
+        return {"decision": "ABSTAIN", "abstain": True, "abstain_reason": reason, "box_norm1000": None,
+                "rationale": rationale, "consistency_fix": fix}
+
+    if abstain_flag or decision == "ABSTAIN":
+        reason = normalize_reason(fields.get("abstain_reason"))
+        fixes = []
+        if reason is None:
+            reason = "MISSING_EVIDENCE"
+            fixes.append("abstain_reason thiếu/không hợp lệ -> MISSING_EVIDENCE")
+        if box is not None:
+            fixes.append("bỏ box vì model abstain")
+        return _abstain(reason, "; ".join(fixes) or None)
+    if decision not in ("APPROVE", "REJECT"):
+        return _abstain("MISSING_EVIDENCE", f"decision không hợp lệ ({fields.get('decision')!r}) -> ABSTAIN")
+    errs = box_errors(box) if box is not None else ["không có box"]
+    if errs:
+        return _abstain("MISSING_EVIDENCE", "box không hợp lệ -> ABSTAIN: " + "; ".join(errs))
+    return {"decision": decision, "abstain": False, "abstain_reason": None, "box_norm1000": box,
+            "rationale": rationale, "consistency_fix": None}
 
 
 def detect_injection(client, path, image_id: str) -> tuple[bool, str, float]:
